@@ -525,14 +525,14 @@ func (a *app) fetch(w http.ResponseWriter, r *http.Request) {
 	q.Header.Set("Accept", "image/webp,image/png,image/jpeg")
 	res, err := outside.Do(q)
 	if err != nil {
-		fail(w, 502, "could not fetch")
+		fail(w, 422, "could not fetch") // not 502: that would read as "this server is down"
 		return
 	}
 	defer res.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(res.Body, 15<<20+1))
 	ext := sniff(data)
 	if err != nil || res.StatusCode != 200 || len(data) > 15<<20 || ext == "" {
-		fail(w, 502, "not an image")
+		fail(w, 422, "not an image")
 		return
 	}
 	w.Header().Set("Content-Type", mime.TypeByExtension("."+ext))
