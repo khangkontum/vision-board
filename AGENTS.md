@@ -13,4 +13,4 @@ Web app: anyone makes a cut-and-paste vision board and shares it by link. No acc
 
 Build: `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags=-s -o visionboard .`
 Run locally: `./visionboard -data data -addr 127.0.0.1:8010 -base http://127.0.0.1:8010`
-Running it on a server, updating, backing up and taking a board down: see README.md. Keep addresses, machine names and keys of real installations out of this repository.
+Running it on a server, updating, backing up and taking a board down: see DEPLOY.md. Keep addresses, machine names and keys of real installations out of this repository.
