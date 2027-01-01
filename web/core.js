@@ -21,6 +21,9 @@ const on = c => dark(c) ? '#fff' : INK;
 
 export const fontsReady = () => Promise.all([HAND, ...FACES, BRUSH, FAT, TYPE, BOLD, LETTER].flatMap(f => ['Aa!', 'ăâđêôơưếộự'].map(s => document.fonts.load(f, s).catch(() => 0))));
 
+// only what this board is written in, so that a shared board doesn't wait for all of them
+export const fontsOf = doc => Promise.all(doc.pieces.flatMap(p => p.t === 's' ? [[CHUNK, 'Aa 2027']] : p.t !== 'x' ? [] : (p.st === 'mag' ? FACES : [fontOf(p)]).map(f => [f, p.s + p.s.toLocaleUpperCase()])).map(([f, s]) => document.fonts.load(f, s).catch(() => 0)));
+
 // ---- pictures ----
 const SRC = /^(\/s\/[a-z]{1,20}\.webp|\/i\/[a-z2-7]{16}\/[a-z2-7]{16}\.(jpg|png|webp)|blob:.+)$/;
 const pics = new Map();
@@ -78,6 +81,7 @@ function lines(s, max) {
   const n = fill(max).length; let m = max; while (m > 4 && fill(m - 1).length === n) m--; return fill(m); // as few lines as fit, then lines of even length
 }
 // Layout of a text piece in em: {w,h,draw(g,u)} where the drawing is centred on 0,0 and one em is one unit.
+const fontOf = p => ({ brush: BRUSH, big: BIG, fat: FAT, type: TYPE, bold: BOLD, letter: LETTER })[p.st] || HAND;
 function words(p) {
   const s = (p.s || ' ').trim() || ' ', r = rng(p.i), col = hue(p.c);
   if (p.st === 'mag') {
@@ -88,7 +92,7 @@ function words(p) {
         g.save(); g.translate(x + c.w / 2, y + c.y); g.rotate(c.a); g.beginPath(); g.moveTo(-c.w / 2, -c.h / 2 + .04); g.lineTo(c.w / 2 - .02, -c.h / 2); g.lineTo(c.w / 2, c.h / 2 - .05); g.lineTo(-c.w / 2 + .03, c.h / 2); g.closePath(); fillShaded(g, u, c.bg, .9); put(g, c.c, c.f, on(c.bg), 0, .09); g.restore(); x += c.w - .02; } });
     } };
   }
-  const f = { brush: BRUSH, big: BIG, fat: FAT, type: TYPE, bold: BOLD, letter: LETTER }[p.st] || HAND, lh = { brush: 1.5, fat: 1.08, type: 1.22, bold: 1.02, letter: 1.3 }[p.st] || 1.16, L = lines(s, { big: 16, fat: 10, type: 24, letter: 22 }[p.st] || 18), tw = Math.max(...L.map(l => width(f, l))), th = L.length * lh;
+  const f = fontOf(p), lh = { brush: 1.5, fat: 1.08, type: 1.22, bold: 1.02, letter: 1.3 }[p.st] || 1.16, L = lines(s, { big: 16, fat: 10, type: 24, letter: 22 }[p.st] || 18), tw = Math.max(...L.map(l => width(f, l))), th = L.length * lh;
   const put3 = (g, c, fn) => L.forEach((l, j) => fn(g, l, f, c, 0, (j - (L.length - 1) / 2) * lh));
   if (p.st === 'slip' || p.st === 'big') {
     const px = p.st === 'big' ? .6 : .62, py = p.st === 'big' ? .34 : .36, w = tw + px * 2, h = th + py * 2;
