@@ -21,7 +21,7 @@ svg{display:block}
 .layer{position:absolute;inset:0;overflow:hidden}
 .open .layer{overflow:visible}
 .layer>.bg{position:absolute;inset:0;width:100%;height:100%}
-.pc{position:absolute;pointer-events:none;transform:translate(-50%,-50%) translate(var(--px,0),var(--py,0)) rotate(var(--r)) scale(var(--k,1));will-change:auto;transition:filter .2s}
+.pc{position:absolute;pointer-events:none;transform:translate(-50%,-50%) translate(var(--px,0),var(--py,0)) rotate(var(--r)) scale(var(--k,1));will-change:auto;transition:filter .2s,opacity .3s}
 .pc.drop{animation:drop .55s cubic-bezier(.2,1.25,.4,1) backwards;animation-delay:var(--n,0ms)}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-50%) translateY(-60px) rotate(calc(var(--r) + 12deg)) scale(1.4)}}
 .pc.held{z-index:500;--k:1.04;filter:drop-shadow(0 14px 14px #1a0d0070)}
@@ -45,7 +45,7 @@ svg{display:block}
 #top>*{pointer-events:auto}
 #name{width:min(46vw,260px);height:42px;border:0;background:#f4e6bd;padding:0 14px;font:600 17px/1 var(--hand);transform:rotate(-1deg);clip-path:polygon(0 0,2px 12%,0 25%,2px 38%,0 50%,2px 62%,0 75%,2px 88%,0 100%,100% 100%,calc(100% - 2px) 88%,100% 75%,calc(100% - 2px) 62%,100% 50%,calc(100% - 2px) 38%,100% 25%,calc(100% - 2px) 12%,100% 0);outline-offset:-4px}
 #name::placeholder{color:#6d5f3a}
-#state{align-self:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #0008;opacity:.9;flex:1;padding-left:4px}
+#state{align-self:center;color:#fff;font-size:14px;opacity:.9;flex:1;padding-left:4px}
 .round{width:44px;height:44px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 3px 8px #0004;transition:transform .15s;flex:none}
 .round:hover{transform:rotate(-8deg) scale(1.07)}
 #top .btn{min-height:44px;padding:0 18px;flex:none}
@@ -105,10 +105,10 @@ textarea{width:100%;resize:none;border:0;border-bottom:3px solid var(--ink);back
 .home .row{justify-content:center}.home .btn{min-height:54px;font-size:18px;padding:0 26px}
 .mine{width:min(1000px,100%);text-align:start}.mine h2{font:600 20px/1.2 var(--hand);margin-bottom:10px}.mine ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .mine a{display:block;background:#f4e6bd;color:var(--ink);text-decoration:none;padding:12px 18px;font-weight:600;transition:transform .15s}.mine li:nth-child(odd) a{transform:rotate(-1.5deg)}.mine a:hover{transform:rotate(1deg) scale(1.04)}
-.viewbar{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:0 16px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;font-weight:600;pointer-events:none}.viewbar>*{pointer-events:auto}
-.viewbar a{text-decoration:none}
-#look{position:fixed;inset:0;z-index:70;background:#1a0f08d9;display:grid;place-items:center;animation:fade .2s;cursor:zoom-out}#look canvas{max-width:94vw;max-height:92vh}@keyframes fade{from{opacity:0}}
-@media(max-width:560px){#top .btn{padding:0 13px;font-size:15px}#state{display:none}#top .round:first-of-type{margin-right:auto}#name{width:auto;flex:1 1 120px}#pill button{min-width:52px;padding-inline:5px}.viewbar span{display:none}.viewbar{justify-content:center}}
+.viewbar{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:0 14px max(14px,env(safe-area-inset-bottom));color:#fff;font-weight:600;pointer-events:none}.viewbar .part{display:flex;align-items:center;gap:10px}.viewbar .part[hidden]{display:none}.viewbar a,.viewbar button{pointer-events:auto;flex:none;text-decoration:none}
+.viewbar p{margin:0 auto 0 0;min-width:0;display:flex;flex-direction:column;line-height:1.3}.viewbar strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.viewbar small{font-size:14px;font-weight:500;opacity:.85}.viewbar .near{width:max-content;max-width:100%;margin:0 auto;padding:6px;background:#1d1a18e0;color:#fff;border-radius:12px;pointer-events:auto}.viewbar .near.only>:not(.btn){display:none}.viewbar .near.only .btn{margin:0}.viewbar .near b{min-width:54px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.viewbar .near .btn{margin-inline-start:8px}.viewbar .round{width:48px;height:48px;color:var(--ink)}
+.one>.pc{opacity:.16}.one>.pc.lit{opacity:1;z-index:5}.one{isolation:isolate}
+@media(max-width:560px){#top .btn{padding:0 13px;font-size:15px}#state{display:none}#top .round:first-of-type{margin-right:auto}#name{width:auto;flex:1 1 120px}#pill button{min-width:52px;padding-inline:5px}.viewbar .part:first-child{flex-wrap:wrap}.viewbar:not(.low) p{flex:1 0 100%;text-align:center;align-items:center;margin-bottom:4px}.viewbar .part:first-child .btn{flex:1 1 auto;padding:0 12px}}
 @media(max-width:700px){.sheet.words{top:66px;bottom:auto}}
 @media(max-height:480px){#tray button svg{height:40px}.sheet{bottom:80px;max-height:calc(100vh - 90px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

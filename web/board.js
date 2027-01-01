@@ -5,11 +5,13 @@ export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export class Board {
   constructor(host) { this.els = new Map(); this.zoom = 1; this.bg = el('canvas', { class: 'bg' }); this.layer = el('div', { class: 'layer' }, this.bg); this.stage = el('div', { class: 'stage' }, this.layer); this.frame = el('div', { class: 'frame' }, this.stage); host.append(this.frame); }
+  zoomOf() { return this.zoom; } // how large one piece is being seen
   get unit() { return this.layer.clientWidth / W; }
   // fit inside a box of the window
   fit(x, y, w, h) { const f = parseFloat(getComputedStyle(this.frame).paddingLeft) * 2, k = height(this.doc) / W, a = Math.max(80, Math.min(w - f, (h - f) / k)); Object.assign(this.frame.style, { width: a + f + 'px', height: a * k + f + 'px', left: x + (w - a - f) / 2 + 'px', top: y + (h - a * k - f) / 2 + 'px' }); this.sharpen(); }
   async set(doc, entrance) { this.doc = doc; document.body.style.setProperty('--wall', pickOf(WALLS, doc.wall)); await fontsReady(); this.ground(); this.sync(entrance); }
-  ground() { const w = Math.min(2000, Math.round(this.layer.clientWidth * (devicePixelRatio || 1))) || 800; this.bg.width = w; this.bg.height = Math.round(w * height(this.doc) / W); back(this.bg.getContext('2d'), this.doc, w, this.bg.height); this.bgw = w; }
+  get wide() { return Math.min(2000, Math.round(this.layer.clientWidth * (devicePixelRatio || 1) * Math.max(1, this.zoom))) || 800; }
+  ground() { const w = this.wide; this.bg.width = w; this.bg.height = Math.round(w * height(this.doc) / W); back(this.bg.getContext('2d'), this.doc, w, this.bg.height); this.bgw = w; }
   sync(entrance) {
     const keep = new Set(this.doc.pieces.map(p => p.i)); for (const [i, e] of this.els) if (!keep.has(i)) { e.remove(); this.els.delete(i); }
     this.doc.pieces.forEach((p, n) => { let e = this.els.get(p.i); if (!e) { e = el('canvas', { class: 'pc' }); e.sig = ''; this.els.set(p.i, e); if (entrance && !calm) { e.classList.add('drop'); e.style.setProperty('--n', Math.min(n * (entrance === true ? 30 : 60), 1800) + 'ms'); e.addEventListener('animationend', () => e.classList.remove('drop'), { once: true }); } } if (this.layer.children[n + 1] !== e) this.layer.insertBefore(e, this.layer.children[n + 1] || null); this.place(p); const s = JSON.stringify({ ...p, x: 0, y: 0, r: 0 }); if (e.sig !== s) { e.sig = s; this.render(p); } });
@@ -18,11 +20,11 @@ export class Board {
   async render(p) {
     const e = this.els.get(p.i); if (!e) return; const run = e.run = (e.run || 0) + 1; let img = null;
     if (p.src) { const q = picture(p.src); img = e.src === p.src ? e.img : null; if (!img) { try { img = await q; } catch { img = null; } if (e.run !== run) return; e.img = img; e.src = p.src; } }
-    const [w, h] = size(p), a = w + PAD * 2, b = h + (PAD + extra(p)) * 2, u = Math.min(this.unit * this.zoom * Math.min(devicePixelRatio || 1, 2), 1900 / Math.max(a, b)) || 8; e.u = u;
+    const [w, h] = size(p), a = w + PAD * 2, b = h + (PAD + extra(p)) * 2, u = Math.min(this.unit * this.zoomOf(p) * Math.min(devicePixelRatio || 1, 2), 1900 / Math.max(a, b)) || 8; e.u = u;
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(a * u)); c.height = Math.max(1, Math.round(b * u)); const g = c.getContext('2d'); g.translate(c.width / 2, c.height / 2); g.scale(u, u); draw(g, p, img, u, this.doc);
     e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); // swapped in one go, so nothing blinks
   }
-  sharpen() { clearTimeout(this.later); this.later = setTimeout(() => { if (!this.doc) return; const u = this.unit * this.zoom * Math.min(devicePixelRatio || 1, 2); if (Math.abs(this.layer.clientWidth * (devicePixelRatio || 1) - this.bgw) > 200) this.ground(); for (const p of this.doc.pieces) { const e = this.els.get(p.i); if (e && e.u && (u / e.u > 1.25 || u / e.u < .5)) this.render(p); } }, 180); }
+  sharpen() { clearTimeout(this.later); this.later = setTimeout(() => { if (!this.doc) return; if (Math.abs(this.wide - this.bgw) > 200) this.ground(); for (const p of this.doc.pieces) { const u = this.unit * this.zoomOf(p) * Math.min(devicePixelRatio || 1, 2), e = this.els.get(p.i); if (e && e.u && (u / e.u > 1.25 || u / e.u < .5)) this.render(p); } }, 180); }
   at(cx, cy) { const r = this.layer.getBoundingClientRect(); return [(cx - r.left) / r.width * W, (cy - r.top) / r.height * height(this.doc)]; }
   // topmost piece under a point of the window; see-through parts don't count
   pick(cx, cy, skip) {
