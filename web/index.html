@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{.Title}}</title>
+<meta name="description" content="Tự cắt dán vision board của mình: ảnh, chữ cắt báo, giấy xé, băng keo. Cut and paste your own vision board.">
+<meta name="theme-color" content="#1b6b60">
+{{if .URL}}<meta property="og:title" content="{{.Title}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{.URL}}">
+<meta property="og:description" content="Vision board">{{end}}
+{{if .Image}}<meta property="og:image" content="{{.Image}}">
+<meta name="twitter:card" content="summary_large_image">{{end}}
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Dela+Gothic+One&family=Be+Vietnam+Pro:wght@800&family=Grandstander:wght@800&family=Mynerve&family=Tinos&family=Pacifico&family=Playfair+Display:ital,wght@0,900;1,800&family=Shantell+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-mode="{{.Mode}}">
+<noscript>Trang này cần JavaScript. This page needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
